@@ -1,0 +1,22 @@
+# -------------------------------------------------------
+# 08 - MNHA SRG2 Hybrid Mode | MNHA-VSRX-A
+# -------------------------------------------------------
+
+# Shared (apply on both nodes)
+set policy-options prefix-list IKE-GW-RA-VPN 203.0.113.100/32
+
+set chassis high-availability services-redundancy-group 2 deployment-type hybrid
+set chassis high-availability services-redundancy-group 2 virtual-ip 1 ip 192.168.97.1/24
+set chassis high-availability services-redundancy-group 2 virtual-ip 1 interface ge-0/0/3.0
+set chassis high-availability services-redundancy-group 2 virtual-ip 2 ip 192.168.252.1/24
+set chassis high-availability services-redundancy-group 2 virtual-ip 2 interface ge-0/0/0.0
+set chassis high-availability services-redundancy-group 2 active-signal-route 169.254.200.3
+set chassis high-availability services-redundancy-group 2 backup-signal-route 169.254.200.4
+set chassis high-availability services-redundancy-group 2 prefix-list IKE-GW-RA-VPN routing-instance PROD
+set chassis high-availability services-redundancy-group 2 managed-services ipsec
+set chassis high-availability services-redundancy-group 2 process-packet-on-backup
+
+# VSRX-A specific
+set chassis high-availability services-redundancy-group 2 monitor interface ge-0/0/1
+set chassis high-availability services-redundancy-group 2 peer-id 2
+set chassis high-availability services-redundancy-group 2 activeness-priority 200

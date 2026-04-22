@@ -1,0 +1,17 @@
+# -------------------------------------------------------
+# 05 - Intrazone Security Policy | MNHA-VSRX-A & MNHA-VSRX-B
+#
+# Required for IPSec tunnel establishment with MNHA.
+# The loopback (external interface lo0.10) and the physical
+# interface used for VPN termination must be in the same
+# security zone. This intrazone policy permits IKE and ESP
+# traffic within the EXT zone to allow the tunnel to build.
+# Without this policy the tunnel will fail with:
+# "Re-route failed, pkt dropped / unable to make the tunnel ready"
+# -------------------------------------------------------
+
+set security policies from-zone EXT to-zone EXT policy IKE-ESP match source-address H10.177.177.77
+set security policies from-zone EXT to-zone EXT policy IKE-ESP match destination-address H10.165.251.200
+set security policies from-zone EXT to-zone EXT policy IKE-ESP match application junos-ike
+set security policies from-zone EXT to-zone EXT policy IKE-ESP match application ESP
+set security policies from-zone EXT to-zone EXT policy IKE-ESP then permit

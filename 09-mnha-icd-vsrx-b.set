@@ -1,0 +1,9 @@
+# -------------------------------------------------------
+# 09 - MNHA ICD Configuration | MNHA-VSRX-B
+# -------------------------------------------------------
+
+set chassis high-availability local-id local-forwarding-ip 100.64.10.10
+set chassis high-availability peer-id 1 peer-forwarding-ip 100.64.10.9
+set chassis high-availability peer-id 1 peer-forwarding-ip interface ge-0/0/6.0
+set chassis high-availability peer-id 1 peer-forwarding-ip liveness-detection minimum-interval 400
+set chassis high-availability peer-id 1 peer-forwarding-ip liveness-detection multiplier 5

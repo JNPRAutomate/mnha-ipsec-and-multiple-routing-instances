@@ -1,0 +1,12 @@
+# -------------------------------------------------------
+# 06 - MNHA HA Base Configuration | MNHA-VSRX-B
+# -------------------------------------------------------
+
+set chassis high-availability local-id 2
+set chassis high-availability local-id local-ip 100.64.0.10
+set chassis high-availability peer-id 1 peer-ip 100.64.0.9
+set chassis high-availability peer-id 1 interface ge-0/0/5.0
+set chassis high-availability peer-id 1 routing-instance PROD
+set chassis high-availability peer-id 1 vpn-profile ICL
+set chassis high-availability peer-id 1 liveness-detection minimum-interval 400
+set chassis high-availability peer-id 1 liveness-detection multiplier 5
