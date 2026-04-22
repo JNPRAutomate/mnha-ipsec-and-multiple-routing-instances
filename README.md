@@ -73,4 +73,3 @@ The `-rtr` file applies to the internal routers, NOT the vSRX nodes.
 | `MNHA-RA-VPN` (certificate) | `15-ipsec-ra-vpn.set` | Local certificate name |
 | `client.ra-vpn.winlab.local` | `15-ipsec-ra-vpn.set` | RA VPN dynamic hostname |
 | `mnha-ra-vpn.winlab.local` | `15-ipsec-ra-vpn.set` | Remote access profile FQDN |
-# mnha-ipsec-and-multiple-routing-instances
