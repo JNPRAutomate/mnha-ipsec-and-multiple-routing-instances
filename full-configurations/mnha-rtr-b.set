@@ -1,0 +1,73 @@
+set system host-name MNHA-RTR-B
+set security forwarding-options family inet mode packet-based
+set security forwarding-options family inet6 mode packet-based
+set interfaces ge-0/0/0 unit 0 family inet address 192.168.251.130/25
+set interfaces ge-0/0/1 unit 0 family inet address 192.168.250.135/25
+set interfaces ge-0/0/2 unit 0 family inet address 172.16.1.1/31
+set interfaces fxp0 unit 0 family inet address 192.168.100.26/24
+set interfaces lo0 unit 0 family inet address 127.0.0.1/32
+set policy-options prefix-list DEFAULT-ROUTE 0.0.0.0/0
+set policy-options prefix-list INTERNAL-PREFIXES 10.177.177.77/32
+set policy-options prefix-list INTERNAL-PREFIXES 172.16.1.0/31
+set policy-options prefix-list INTERNAL-PREFIXES 192.168.249.0/24
+set policy-options prefix-list INTERNAL-PREFIXES 192.168.250.128/25
+set policy-options policy-statement DEFAULT-ROUTE term DEFAULT-ROUTE from prefix-list DEFAULT-ROUTE
+set policy-options policy-statement DEFAULT-ROUTE term DEFAULT-ROUTE then accept
+set policy-options policy-statement DEFAULT-ROUTE term DENY-ALL then reject
+set policy-options policy-statement ECMP then load-balance per-flow
+set policy-options policy-statement ECMP then accept
+set policy-options policy-statement FROM-BGP term FROM-BGP from protocol bgp
+set policy-options policy-statement INTERNAL-PREFIXES term INTERNAL-PREFIXES from prefix-list INTERNAL-PREFIXES
+set policy-options policy-statement INTERNAL-PREFIXES term INTERNAL-PREFIXES then accept
+set policy-options policy-statement INTERNAL-PREFIXES term DENY-ALL then reject
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-10_2_LP_200 from protocol bgp
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-10_2_LP_200 from metric 10
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-10_2_LP_200 then local-preference 200
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-10_2_LP_200 then accept
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-20_2_LP_50 from protocol bgp
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-20_2_LP_50 from metric 20
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-20_2_LP_50 then local-preference 50
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-20_2_LP_50 then accept
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term OTHER-BGP-PREFIXES from protocol bgp
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term OTHER-BGP-PREFIXES then accept
+set policy-options policy-statement NEXT-HOP-SELF term 1 from protocol bgp
+set policy-options policy-statement NEXT-HOP-SELF term 1 then next-hop self
+set protocols bgp group EXT-AS65200-AS65020 type external
+set protocols bgp group EXT-AS65200-AS65020 local-address 192.168.251.130
+set protocols bgp group EXT-AS65200-AS65020 hold-time 30
+set protocols bgp group EXT-AS65200-AS65020 log-updown
+set protocols bgp group EXT-AS65200-AS65020 import MNHA-MED-LOCAL-PREF
+set protocols bgp group EXT-AS65200-AS65020 export INTERNAL-PREFIXES
+set protocols bgp group EXT-AS65200-AS65020 local-as 65200
+set protocols bgp group EXT-AS65200-AS65020 multipath multiple-as
+set protocols bgp group EXT-AS65200-AS65020 bfd-liveness-detection minimum-interval 500
+set protocols bgp group EXT-AS65200-AS65020 bfd-liveness-detection minimum-receive-interval 500
+set protocols bgp group EXT-AS65200-AS65020 bfd-liveness-detection multiplier 3
+set protocols bgp group EXT-AS65200-AS65020 bfd-liveness-detection session-mode automatic
+set protocols bgp group EXT-AS65200-AS65020 neighbor 192.168.251.129 peer-as 65020
+set protocols bgp group INT-AS65200 type internal
+set protocols bgp group INT-AS65200 local-address 172.16.1.1
+set protocols bgp group INT-AS65200 hold-time 30
+set protocols bgp group INT-AS65200 log-updown
+set protocols bgp group INT-AS65200 export NEXT-HOP-SELF
+set protocols bgp group INT-AS65200 local-as 65200
+set protocols bgp group INT-AS65200 multipath multiple-as
+set protocols bgp group INT-AS65200 bfd-liveness-detection minimum-interval 500
+set protocols bgp group INT-AS65200 bfd-liveness-detection minimum-receive-interval 500
+set protocols bgp group INT-AS65200 bfd-liveness-detection multiplier 3
+set protocols bgp group INT-AS65200 bfd-liveness-detection session-mode automatic
+set protocols bgp group INT-AS65200 neighbor 172.16.1.0 peer-as 65200
+set protocols bgp group EXT-AS65200-AS65300 type external
+set protocols bgp group EXT-AS65200-AS65300 local-address 192.168.250.135
+set protocols bgp group EXT-AS65200-AS65300 hold-time 30
+set protocols bgp group EXT-AS65200-AS65300 log-updown
+set protocols bgp group EXT-AS65200-AS65300 local-as 65200
+set protocols bgp group EXT-AS65200-AS65300 multipath
+set protocols bgp group EXT-AS65200-AS65300 bfd-liveness-detection minimum-interval 500
+set protocols bgp group EXT-AS65200-AS65300 bfd-liveness-detection minimum-receive-interval 500
+set protocols bgp group EXT-AS65200-AS65300 bfd-liveness-detection multiplier 3
+set protocols bgp group EXT-AS65200-AS65300 bfd-liveness-detection session-mode automatic
+set protocols bgp group EXT-AS65200-AS65300 neighbor 192.168.250.129 peer-as 65300
+set protocols bgp multipath
+set routing-options static route 192.168.100.33/32 next-hop 192.168.251.129
+set routing-options forwarding-table export ECMP

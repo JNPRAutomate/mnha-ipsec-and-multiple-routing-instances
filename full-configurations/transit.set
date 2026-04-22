@@ -1,0 +1,61 @@
+set system host-name TRANSIT
+set services application-identification
+set security nat source rule-set VPN-INET-PAT from zone VPN
+set security nat source rule-set VPN-INET-PAT to zone trust
+set security nat source rule-set VPN-INET-PAT rule PAT match source-address 0.0.0.0/0
+set security nat source rule-set VPN-INET-PAT rule PAT then source-nat interface
+set security policies default-policy permit-all
+set security policies policy-rematch
+set security policies pre-id-default-policy then log session-close
+set security zones security-zone trust tcp-rst
+set security zones security-zone trust host-inbound-traffic system-services all
+set security zones security-zone trust host-inbound-traffic protocols all
+set security zones security-zone trust interfaces ge-0/0/4.0 host-inbound-traffic system-services all
+set security zones security-zone untrust screen untrust-screen
+set security zones security-zone untrust host-inbound-traffic system-services all
+set security zones security-zone untrust host-inbound-traffic protocols all
+
+set interfaces ge-0/0/4 unit 0 family inet address 192.168.100.33/24
+set interfaces ge-0/0/6 unit 0 family inet address 192.168.41.1/24
+s
+set interfaces fxp0 unit 0
+set policy-options prefix-list DEFAULT-ROUTE 0.0.0.0/0
+set policy-options prefix-list INTERNAL-PREFIXES 192.168.41.0/24
+set policy-options prefix-list MNHA_203 203.0.113.0/24
+set policy-options prefix-list MNHA_203 203.0.113.100/32
+set policy-options policy-statement DEFAULT-ROUTE term DEFAULT-ROUTE from protocol bgp
+set policy-options policy-statement DEFAULT-ROUTE term DEFAULT-ROUTE from prefix-list DEFAULT-ROUTE
+set policy-options policy-statement DEFAULT-ROUTE term DEFAULT-ROUTE then accept
+set policy-options policy-statement DEFAULT-ROUTE term DENY-ALL then reject
+set policy-options policy-statement ECMP then load-balance per-flow
+set policy-options policy-statement ECMP then accept
+set policy-options policy-statement INTERNAL-PREFIXES term INTERNAL-PREFIXES from prefix-list INTERNAL-PREFIXES
+set policy-options policy-statement INTERNAL-PREFIXES term INTERNAL-PREFIXES then accept
+set policy-options policy-statement INTERNAL-PREFIXES term DENY-ALL then reject
+set policy-options policy-statement MNHA term MNHA_203 from protocol bgp
+set policy-options policy-statement MNHA term MNHA_203 from prefix-list MNHA_203
+set policy-options policy-statement MNHA term MNHA_203 then accept
+set protocols bgp group EXTERNAL type external
+set protocols bgp group EXTERNAL local-address 192.168.100.33
+set protocols bgp group EXTERNAL hold-time 30
+set protocols bgp group EXTERNAL log-updown
+set protocols bgp group EXTERNAL import MNHA
+set protocols bgp group EXTERNAL import DEFAULT-ROUTE
+set protocols bgp group EXTERNAL export INTERNAL-PREFIXES
+set protocols bgp group EXTERNAL local-as 65001
+set protocols bgp group EXTERNAL multipath multiple-as
+set protocols bgp group EXTERNAL neighbor 192.168.100.1 local-address 192.168.100.33
+set protocols bgp group EXTERNAL neighbor 192.168.100.1 peer-as 65002
+set protocols bgp group EXTERNAL neighbor 192.168.100.1 local-as 65001
+set protocols bgp group EXTERNAL neighbor 192.168.100.1 bfd-liveness-detection minimum-interval 500
+set protocols bgp group EXTERNAL neighbor 192.168.100.1 bfd-liveness-detection minimum-receive-interval 500
+set protocols bgp group EXTERNAL neighbor 192.168.100.1 bfd-liveness-detection multiplier 3
+set protocols bgp group EXTERNAL neighbor 192.168.100.1 bfd-liveness-detection session-mode automatic
+set protocols bgp group EXTERNAL neighbor 192.168.100.10 local-address 192.168.100.33
+set protocols bgp group EXTERNAL neighbor 192.168.100.10 peer-as 65003
+set protocols bgp group EXTERNAL neighbor 192.168.100.10 local-as 65001
+set protocols bgp group EXTERNAL neighbor 192.168.100.10 bfd-liveness-detection minimum-interval 1000
+set protocols bgp group EXTERNAL neighbor 192.168.100.10 bfd-liveness-detection minimum-receive-interval 1000
+set protocols bgp group EXTERNAL neighbor 192.168.100.10 bfd-liveness-detection multiplier 3
+set protocols bgp group EXTERNAL neighbor 192.168.100.10 bfd-liveness-detection session-mode automatic
+set routing-options forwarding-table export ECMP

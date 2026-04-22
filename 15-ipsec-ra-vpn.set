@@ -20,7 +20,8 @@ set security ike policy MNHA-RA-VPN certificate local-certificate MNHA-RA-VPN
 set security ike policy MNHA-RA-VPN certificate trusted-ca ca-profile WINLAB-DC1_1
 
 # IKE GW configuration
-set access address-assignment pool 192_168_4_0-24 family inet network 192.168.4.0/25
+set access address-assignment pool 192_168_4_0-24 family inet network 192.168.4.0/24
+
 set security ike gateway MNHA-RA-VPN ike-policy MNHA-RA-VPN
 set security ike gateway MNHA-RA-VPN dynamic hostname client.ra-vpn.winlab.local
 set security ike gateway MNHA-RA-VPN dynamic connections-limit 25
