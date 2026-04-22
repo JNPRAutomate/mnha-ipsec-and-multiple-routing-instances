@@ -1,0 +1,58 @@
+# -------------------------------------------------------
+# 18 - IPSec Site-to-Site VPN | MNHA-VSRX-A & MNHA-VSRX-B
+# -------------------------------------------------------
+
+# IKE Proposal configuration
+set security ike proposal IKE-PROP authentication-method pre-shared-keys
+set security ike proposal IKE-PROP dh-group group14
+set security ike proposal IKE-PROP authentication-algorithm sha-256
+set security ike proposal IKE-PROP encryption-algorithm aes-128-cbc
+set security ike proposal IKE-PROP lifetime-seconds 28800
+
+# IKE Policy configuration
+set security ike policy IKE-POLICY pre-shared-key ascii-text "$9$vSV8xd24Zk.5bs.5QFAtM8X"
+set security ike policy IKE-POLICY-2 proposals IKE-PROP
+set security ike policy IKE-POLICY-2 pre-shared-key ascii-text "$9$NDVs4UjqQF/aZF/CtIR-VwYaZDikPTz"
+
+# IKE GW configuration
+# NOTE: external-interface is lo0.10, local-address is 10.165.251.200 (floating IP in SRG-1)
+set security ike gateway IKE-GW-VPN-1 ike-policy IKE-POLICY-2
+set security ike gateway IKE-GW-VPN-1 address 10.177.177.77
+set security ike gateway IKE-GW-VPN-1 dead-peer-detection optimized
+set security ike gateway IKE-GW-VPN-1 dead-peer-detection interval 10
+set security ike gateway IKE-GW-VPN-1 dead-peer-detection threshold 5
+set security ike gateway IKE-GW-VPN-1 external-interface lo0.10
+set security ike gateway IKE-GW-VPN-1 local-address 10.165.251.200
+set security ike gateway IKE-GW-VPN-1 version v2-only
+
+# IPSec proposal configuration
+set security ipsec proposal IPSEC-PROP protocol esp
+set security ipsec proposal IPSEC-PROP encryption-algorithm aes-128-gcm
+set security ipsec proposal IPSEC-PROP lifetime-seconds 3600
+
+# IPSec policy configuration
+set security ipsec policy IPSEC-POLICY proposals IPSEC-PROP
+
+# IPSec VPN configuration
+set security ipsec vpn VPN-1 bind-interface st0.200
+set security ipsec vpn VPN-1 ike gateway IKE-GW-VPN-1
+set security ipsec vpn VPN-1 ike ipsec-policy IPSEC-POLICY
+set security ipsec vpn VPN-1 traffic-selector 192.168.252.0_192.168.249.0 local-ip 192.168.252.0/24
+set security ipsec vpn VPN-1 traffic-selector 192.168.252.0_192.168.249.0 remote-ip 192.168.249.0/24
+set security ipsec vpn VPN-1 traffic-selector 192.168.97.0_192.168.249.0 local-ip 192.168.97.0/24
+set security ipsec vpn VPN-1 traffic-selector 192.168.97.0_192.168.249.0 remote-ip 192.168.249.0/24
+set security ipsec vpn VPN-1 establish-tunnels immediately
+
+# Route leaking between PROD and VPN routing instances
+# NOTE: PROD-S2S-PREFIXES prefix-list is referenced below but not defined in the blog
+set policy-options prefix-list S2S-PROD-VPN-1_ST0-200 192.168.249.0/24
+set policy-options policy-statement S2S-PROD-VPN-1 term 10 from instance VPN
+set policy-options policy-statement S2S-PROD-VPN-1 term 10 from prefix-list S2S-PROD-VPN-1_ST0-200
+set policy-options policy-statement S2S-PROD-VPN-1 term 10 then accept
+set routing-instances PROD routing-options instance-import S2S-PROD-VPN-1
+
+set policy-options policy-statement PROD-S2S-VPN term 10 from instance PROD
+set policy-options policy-statement PROD-S2S-VPN term 10 from prefix-list PROD-S2S-PREFIXES
+set policy-options policy-statement PROD-S2S-VPN term 10 then accept
+set policy-options policy-statement PROD-S2S-VPN term 900 then reject
+set routing-instances VPN routing-options instance-import PROD-S2S-VPN

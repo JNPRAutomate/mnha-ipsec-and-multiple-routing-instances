@@ -1,0 +1,14 @@
+# -------------------------------------------------------
+# 16 - Access & RADIUS | MNHA-VSRX-A & MNHA-VSRX-B
+#
+# NOTE: MNHA control planes are independent. RADIUS config
+# and connectivity must be validated on each node separately.
+# Replace X.X.X.X with the node-specific source address.
+# -------------------------------------------------------
+
+set access radius-server 192.168.99.100 port 1812
+set access radius-server 192.168.99.100 accounting-port 1813
+set access radius-server 192.168.99.100 secret "$9$n/FVCAuSyK8xdApK87Vg4TzF6tuOBIEhS"
+set access radius-server 192.168.99.100 timeout 2
+set access radius-server 192.168.99.100 retry 3
+set access radius-server 192.168.99.100 source-address X.X.X.X

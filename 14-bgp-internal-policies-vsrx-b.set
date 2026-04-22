@@ -1,0 +1,29 @@
+# -------------------------------------------------------
+# 14 - BGP Internal Routing Policies | MNHA-VSRX-B
+# -------------------------------------------------------
+
+# Shared (apply on both nodes)
+set policy-options condition ACTIVE_ROUTE_EXISTS_SRG1 if-route-exists address-family inet 169.254.200.1/32
+set policy-options condition ACTIVE_ROUTE_EXISTS_SRG1 if-route-exists address-family inet table inet.0
+
+# Shared (apply on both nodes)
+set policy-options prefix-list INTERNAL-PREFIXES 10.165.251.200/32
+set policy-options prefix-list INTERNAL-PREFIXES 192.168.97.0/24
+set policy-options prefix-list INTERNAL-PREFIXES 192.168.252.0/24
+
+# VSRX-B specific
+set policy-options prefix-list INTERNAL-PREFIXES 192.168.251.128/25
+
+# Shared (apply on both nodes)
+set policy-options prefix-list INTERNAL-PREFIXES 10.165.251.200/32
+set policy-options policy-statement MNHA_ROUTE_POLICY term 10 from prefix-list INTERNAL-PREFIXES
+set policy-options policy-statement MNHA_ROUTE_POLICY term 10 from condition ACTIVE_ROUTE_EXISTS_SRG1
+set policy-options policy-statement MNHA_ROUTE_POLICY term 10 then metric 10
+set policy-options policy-statement MNHA_ROUTE_POLICY term 10 then accept
+set policy-options policy-statement MNHA_ROUTE_POLICY term 20 from prefix-list INTERNAL-PREFIXES
+set policy-options policy-statement MNHA_ROUTE_POLICY term 20 from condition BACKUP_ROUTE_EXISTS_SRG1
+set policy-options policy-statement MNHA_ROUTE_POLICY term 20 then metric 20
+set policy-options policy-statement MNHA_ROUTE_POLICY term 20 then accept
+set policy-options policy-statement MNHA_ROUTE_POLICY term 100 from prefix-list DEFAULT-ROUTE
+set policy-options policy-statement MNHA_ROUTE_POLICY term 100 then accept
+set policy-options policy-statement MNHA_ROUTE_POLICY term default then reject

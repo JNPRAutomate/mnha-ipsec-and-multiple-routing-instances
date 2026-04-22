@@ -1,0 +1,23 @@
+# -------------------------------------------------------
+# 14 - BGP Internal Routing Policies | MNHA-RTR-A & MNHA-RTR-B
+#
+# !! WARNING: THESE COMMANDS ARE FOR THE INTERNAL ROUTERS !!
+# !! DO NOT APPLY ON THE vSRX NODES                       !!
+#
+# Connect to MNHA-RTR-A and MNHA-RTR-B separately and apply
+# this configuration on each router before verifying BGP
+# path selection toward the MNHA vSRX pair.
+# -------------------------------------------------------
+
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-10_2_LP_200 from protocol bgp
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-10_2_LP_200 from metric 10
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-10_2_LP_200 then local-preference 200
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-10_2_LP_200 then accept
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-20_2_LP_50 from protocol bgp
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-20_2_LP_50 from metric 20
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-20_2_LP_50 then local-preference 50
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term MED-20_2_LP_50 then accept
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term OTHER-BGP-PREFIXES from protocol bgp
+set policy-options policy-statement MNHA-MED-LOCAL-PREF term OTHER-BGP-PREFIXES then accept
+
+set protocols bgp group EXT-AS65200-AS65020 import MNHA-MED-LOCAL-PREF

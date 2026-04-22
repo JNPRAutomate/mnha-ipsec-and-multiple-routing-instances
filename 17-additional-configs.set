@@ -1,0 +1,13 @@
+# -------------------------------------------------------
+# 17 - Additional Configurations | MNHA-VSRX-A & MNHA-VSRX-B
+# -------------------------------------------------------
+
+set system services web-management https interface lo0.10
+
+set services ssl termination profile SSL-RA-VPN-TERM-PROF server-certificate MNHA-RA-VPN
+set security tcp-encap profile SSL-RA-VPN-PROF ssl-profile SSL-RA-VPN-TERM-PROF
+set security tcp-encap profile SSL-RA-VPN-PROF log
+
+set access profile USER-AUTH authentication-order radius
+
+set access firewall-authentication web-authentication default-profile USER-AUTH

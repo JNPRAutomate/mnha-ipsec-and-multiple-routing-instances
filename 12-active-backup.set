@@ -1,0 +1,11 @@
+# -------------------------------------------------------
+# 12 - Active/Backup Signal Route Conditions | MNHA-VSRX-A & MNHA-VSRX-B
+# -------------------------------------------------------
+
+set chassis high-availability services-redundancy-group 2 active-signal-route 169.254.200.3
+set chassis high-availability services-redundancy-group 2 backup-signal-route 169.254.200.4
+
+set policy-options condition ACTIVE_ROUTE_EXISTS_SRG2 if-route-exists address-family inet 169.254.200.3/32
+set policy-options condition ACTIVE_ROUTE_EXISTS_SRG2 if-route-exists address-family inet table inet.0
+set policy-options condition BACKUP_ROUTE_EXISTS_SRG2 if-route-exists address-family inet 169.254.200.4/32
+set policy-options condition BACKUP_ROUTE_EXISTS_SRG2 if-route-exists address-family inet table inet.0

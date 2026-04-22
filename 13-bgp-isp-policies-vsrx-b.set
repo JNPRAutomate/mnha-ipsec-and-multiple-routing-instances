@@ -1,0 +1,31 @@
+# -------------------------------------------------------
+# 13 - BGP ISP Routing Policies | MNHA-VSRX-B
+# -------------------------------------------------------
+
+# VSRX-B - Gateway Lookup Failures (Ingress Control / AS Path Prepend)
+set policy-options prefix-list SNAT-POOL-COMMON-203 203.0.113.0/24
+set policy-options prefix-list IKE-GW-RA-VPN 203.0.113.100/32
+
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 10 from prefix-list SNAT-POOL-COMMON-203
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 10 then next-hop 192.168.99.128
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 10 then accept
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 15 from prefix-list IKE-GW-RA-VPN
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 15 from condition ACTIVE_ROUTE_EXISTS_SRG2
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 15 then next-hop 192.168.99.128
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 15 then accept
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 20 from prefix-list IKE-GW-RA-VPN
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 20 from condition BACKUP_ROUTE_EXISTS_SRG2
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 20 then as-path-prepend "65020 65020 65020 65020"
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 20 then next-hop 192.168.99.129
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term 20 then accept
+set policy-options policy-statement MNHA_ROUTE_POLICY_ISP term default then reject
+
+# VSRX-B - IP Spoofing (Egress Control / Local Preference)
+set policy-options prefix-list DEFAULT-ROUTE 0.0.0.0/0
+
+set policy-options policy-statement ISP-1-DEFAULT-ROUTE term 10 from instance ISP-1
+set policy-options policy-statement ISP-1-DEFAULT-ROUTE term 10 from protocol bgp
+set policy-options policy-statement ISP-1-DEFAULT-ROUTE term 10 from prefix-list DEFAULT-ROUTE
+set policy-options policy-statement ISP-1-DEFAULT-ROUTE term 10 then local-preference 50
+set policy-options policy-statement ISP-1-DEFAULT-ROUTE term 10 then accept
+set routing-instances PROD routing-options instance-import ISP-1-DEFAULT-ROUTE

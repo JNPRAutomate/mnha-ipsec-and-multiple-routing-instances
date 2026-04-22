@@ -1,0 +1,15 @@
+# -------------------------------------------------------
+# 11 - Service Redundancy VIPs | MNHA-VSRX-A & MNHA-VSRX-B
+#
+# Additional VIPs for ISP-facing NAT pool reachability.
+# Allows upstream ISPs to point a next-hop to a VIP on
+# the SRX rather than relying on proxy-ARP for the SNAT pool.
+# NOTE: As of Junos 25.4R the VIP limit per SRG is raised
+# from 32 to 2,000.
+# -------------------------------------------------------
+
+set chassis high-availability services-redundancy-group 2 virtual-ip 2 interface ge-0/0/0.0
+set chassis high-availability services-redundancy-group 2 virtual-ip 31 ip 192.168.99.129/24
+set chassis high-availability services-redundancy-group 2 virtual-ip 31 interface ge-0/0/1.0
+set chassis high-availability services-redundancy-group 2 virtual-ip 32 ip 192.168.98.129/24
+set chassis high-availability services-redundancy-group 2 virtual-ip 32 interface ge-0/0/2.0

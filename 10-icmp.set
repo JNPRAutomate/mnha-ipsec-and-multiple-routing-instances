@@ -1,0 +1,6 @@
+# -------------------------------------------------------
+# 10 - ICMP Flow Configuration | MNHA-VSRX-A & MNHA-VSRX-B
+# -------------------------------------------------------
+
+set security flow allow-embedded-icmp
+set security flow sync-icmp-session
